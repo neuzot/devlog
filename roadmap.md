@@ -56,10 +56,10 @@ summary: "Neuzot 0S 마스터 로드맵 — Mercury OS 철학 기반 Zero GTK/Qt
 - [x] 호스트 잔여 Qt/GTK 패키지 1차 정리 (`xdg-desktop-portal-kde`, `dolphin`, `waybar`, `wofi`, `wlogout`, `quickshell` 등 40개, 90 MiB 제거, 2026-12-02) *(`plasma-login-manager`·`kwin-wayland`는 `greetd` 재부팅 검증 후, `xfce-polkit`은 M1 Polkit 구현 후 제거)*
 
 ### M1. 세션 감독 & Freedesktop 시스템 통합 (“정식 DE”의 골격)
-- [ ] `rice-autostart` bash `&` 실행 → `systemd --user` (`neuzot-session.target`) 전환
+- [x] `rice-autostart` bash `&` 실행 → `systemd --user` (`neuzot-session.target` + 6개 유닛) 전환 및 `systemd-analyze --user verify` 검증 완료 (2026-12-02)
+- [x] `zbus` 기반 `org.freedesktop.PolicyKit1.AuthenticationAgent` (`neuzot-polkit` 구현, `polkitd` 등록 검증 및 `xfce-polkit` 대체, 2026-12-02)
 - [ ] `zbus` 기반 `org.freedesktop.Notifications` (알림 데몬 + 알림 센터)
 - [ ] `zbus` 기반 `org.kde.StatusNotifierWatcher` (네이티브 시스템 트레이)
-- [ ] `zbus` 기반 `org.freedesktop.PolicyKit1.AuthenticationAgent` (Liquid Glass 인증 팝업)
 - [ ] `ext-idle-notify-v1` + `ext-session-lock-v1` 자체 잠금화면(`neuzot-lock`) & 절전 연동
 
 ### M2. 공용 UI 코어 추출 (`neuzot-ui`) & Cargo Workspace 통합

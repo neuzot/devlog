@@ -84,6 +84,18 @@ summary: "KDE Plasma 세션 제거, 시스템 GUI 툴킷 감사, rice-de 마스�
 - **검증 결과:** 재부팅 후 `greetd.service` active (4 MiB), `plasmalogin`/`kwin` 프로세스 0개, `neuzot-portal.service` 자동 활성화 확인 → **실행 세션 Qt 프로세스 0% 달성**.
 - **정리:** `IBM Plex Sans KR`, `D2KodingLigature Nerd Font`, `Noto Sans CJK KR` 등 한글 폰트가 별도 설치되어 있어 `plasma-login-manager` 등 16개(179 MiB) 일괄 제거 완료.
 
+### 2.7. M1-1: `neuzot-session.target` (`systemd --user` 세션 감독 전환)
+- **구현:** `neuzot-session.target` + 6개 유닛(`neuzot-shell`, `neuzot-fcitx5`, `neuzot-xremap`, `neuzot-wallpaper`, `neuzot-clipboard-toast`, `neuzot-polkit`) 생성, `rice-session`(EXIT trap cleanup) 및 `rice-autostart`(환경 동기화 + `systemctl --user start --no-block neuzot-session.target`) 전환.
+- **트러블슈팅:** `systemd-analyze --user verify` 실행 시 `neuzot-session.target`의 `DefaultDependencies=yes`와 서비스의 `After=neuzot-session.target` 간 **순환 순서(ordering cycle)** 발견 → 타겟에 `DefaultDependencies=no` 추가, 서비스 `After=graphical-session-pre.target`으로 수정해 `VERIFY_EXIT=0` 달성.
+
+### 2.8. M1-2: `neuzot-polkit` 자체 개발 및 `polkitd` 등록 검증
+- **목표:** GTK3 `xfce-polkit` / Qt6 `polkit-kde` 없이 순수 Rust + `zbus` Polkit 인증 에이전트 구축.
+- **구현 (`~/.local/share/proj/neuzot-polkit`, `proj/neuzot-polkit`):**
+  - `AuthUiBackend` trait(Strategy 패턴) — 1단계 `KittyPromptBackend`(`kitty -e neuzot-polkit prompt`, 0600 시크릿 파일 읽은 즉시 zeroize+삭제), 추후 M2/M3 `neuzot-ui` Liquid Glass 팝업으로 무중단 교체 가능.
+  - `/usr/lib/polkit-1/polkit-agent-helper-1` PAM 헬퍼 연동 (`PAM_PROMPT_ECHO_OFF`, `PAM_ERROR_MSG`, `SUCCESS`/`FAILURE`, `CancelAuthentication` 취소 처리).
+  - `XDG_SESSION_ID` + `org.freedesktop.login1.User.Display` fallback으로 세션 ID 자동 해석.
+- **검증 결과:** `cargo test` 2/2 통과, 0 warning, 2.6 MiB 릴리스 바이너리 (`/home/han/.local/bin/neuzot-polkit`). `neuzot-polkit.service` 기동 시 `polkitd`에 `/org/neuzot/PolkitAgent` 정상 등록(메모리 5.1 MiB, `xfce-polkit` 프로세스 제거).
+
 ## 3. 아키텍처 의사결정 (ADR)
 - [[ADR-001-zero-gtk-qt-de-strategy]] — Build(`rice-shell`, `rice-ui`, `zbus` 데몬) / Adopt(`mango`, `greetd`, `yazi`) / Isolate(Flatpak) 경계 확정.
 
