@@ -121,6 +121,13 @@ summary: "KDE Plasma 세션 제거, 시스템 GUI 툴킷 감사, rice-de 마스�
 - **워커 튜닝 교훈:** `big-pickle` 프롬프트에 "ZERO warnings + no cargo"를 같이 걸면 `.cargo/registry`를 눈으로 끝없이 검수해 토큰을 낭비함 → "한 번에 작성하고 즉시 종료, 컴파일 검수는 호스트 하네스 전담" + `--title "[AGY→Pickle] ..."` / `[From: Antigravity Orchestrator]` 구분 태그 규칙으로 개선.
 - **검증 결과:** 0 warning, 3/3 테스트 통과, 844 KiB 바이너리(`/home/han/.local/bin/neuzot-lock`), `neuzot-idle.service` 메모리 604 KiB 정상 기동. `github.com/neuzot/neuzot-lock` 푸시 완료.
 
+### 2.12. M2-1: 공용 UI 코어 크레이트 `neuzot-ui` (`taffy` Flexbox/Grid) 구축
+- **구현 (`~/.local/share/proj/neuzot-ui`, `proj/neuzot-ui`, `big-pickle` 원패스 + 호스트 하네스 2회 루프):**
+  - `theme.rs`: `ThemeTokens::liquid_glass_dark()` / `liquid_glass_light()`, `Color::from_hex`.
+  - `node.rs`: React/CSS 감각의 선언적 `UiNode` 빌더(`row`, `column`, `glass_card`, `solid`, `text`, `.grow()`, `.gap()`, `.padding()`).
+  - `layout.rs`: `taffy 0.7` 기반 Flexbox/Grid 레이아웃 계산 → 렌더러 독립적 `DrawCommand`(`GlassRect`, `SolidRect`, `Text`) + Z-order 역순 `hit_test`.
+- **검증 결과:** 루프 1회차(원패스 80초) → 호스트 `cargo test`(5초, `taffy 0.7` API 차이 4건 포착) → 루프 2회차(25초) → **1.49초 만에 0 warning, 4/4 단위 테스트 통과**. `github.com/neuzot/neuzot-ui` 푸시 완료.
+
 ## 3. 아키텍처 의사결정 (ADR)
 - [[ADR-001-zero-gtk-qt-de-strategy]] — Build(`rice-shell`, `rice-ui`, `zbus` 데몬) / Adopt(`mango`, `greetd`, `yazi`) / Isolate(Flatpak) 경계 확정.
 
