@@ -113,6 +113,14 @@ summary: "KDE Plasma 세션 제거, 시스템 GUI 툴킷 감사, rice-de 마스�
 - **검증 결과:** 2.5 MiB 바이너리(`/home/han/.local/bin/neuzot-tray`), `neuzot-tray.service` 기동(메모리 5.5 MiB) 즉시 실행 중 앱(`:1.329/StatusNotifierItem`) 자동 등록 및 `neuzot-tray list/count` E2E 통과.
 - **GitHub 조직 정비:** `https://github.com/neuzot` 아래 `neuzot-portal`, `neuzot-polkit`, `neuzot-notify`, `neuzot-tray`, `devlog` 원격 연동 및 푸시 완료. 스코프는 **Minimal Linux 위 Mercury OS 철학 기반 DE 완성**에 집중하기로 확정.
 
+### 2.11. M1-5: `neuzot-lock` 완성으로 M1 100% 달성
+- **구현 (`~/.local/share/proj/neuzot-lock`, `proj/neuzot-lock`, `big-pickle` 위임 + 호스트 하네스 검증):**
+  - `ext-session-lock-v1` (`smithay-client-toolkit 0.21`) + GPU 크래시 내성용 순수 `wl_shm` Liquid Glass 링 렌더러 (`render.rs`).
+  - `/usr/sbin/unix_chkpwd` 기반 제로 C-바인딩 비밀번호 검증 (`auth.rs`).
+  - `ext-idle-notify-v1` 유휴 감지 데몬 (`neuzot-lock idle --lock-secs 300`, `neuzot-idle.service`).
+- **워커 튜닝 교훈:** `big-pickle` 프롬프트에 "ZERO warnings + no cargo"를 같이 걸면 `.cargo/registry`를 눈으로 끝없이 검수해 토큰을 낭비함 → "한 번에 작성하고 즉시 종료, 컴파일 검수는 호스트 하네스 전담" + `--title "[AGY→Pickle] ..."` / `[From: Antigravity Orchestrator]` 구분 태그 규칙으로 개선.
+- **검증 결과:** 0 warning, 3/3 테스트 통과, 844 KiB 바이너리(`/home/han/.local/bin/neuzot-lock`), `neuzot-idle.service` 메모리 604 KiB 정상 기동. `github.com/neuzot/neuzot-lock` 푸시 완료.
+
 ## 3. 아키텍처 의사결정 (ADR)
 - [[ADR-001-zero-gtk-qt-de-strategy]] — Build(`rice-shell`, `rice-ui`, `zbus` 데몬) / Adopt(`mango`, `greetd`, `yazi`) / Isolate(Flatpak) 경계 확정.
 

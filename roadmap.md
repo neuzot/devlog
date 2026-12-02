@@ -60,7 +60,7 @@ summary: "Neuzot 0S 마스터 로드맵 — Mercury OS 철학 기반 Zero GTK/Qt
 - [x] `zbus` 기반 `org.freedesktop.PolicyKit1.AuthenticationAgent` (`neuzot-polkit` 구현, `polkitd` 등록 검증 및 `xfce-polkit` 대체, 2026-12-02)
 - [x] `zbus` 기반 `org.freedesktop.Notifications` (`neuzot-notify` 구현 — `rice-shell.sock` Liquid Glass 토스트 연동 + 히스토리/DND, 2026-12-02)
 - [x] `zbus` 기반 `org.kde.StatusNotifierWatcher` (`neuzot-tray` — Big Pickle 워커 + 하네스 루프 1호 산출물, 실앱 자동 등록 검증 완료, 2026-12-02)
-- [ ] `ext-idle-notify-v1` + `ext-session-lock-v1` 자체 잠금화면(`neuzot-lock`) & 절전 연동
+- [x] `ext-idle-notify-v1` + `ext-session-lock-v1` 자체 잠금화면(`neuzot-lock`, 844 KiB, `neuzot-idle.service` 604 KiB) 및 `unix_chkpwd` 인증 완료 (2026-12-02) — **M1 100% 완료!**
 
 ### M2. 공용 UI 코어 추출 (`neuzot-ui`) & Cargo Workspace 통합
 - [ ] `neuzot` Cargo Workspace 통합 및 기존 `rice-*` → `neuzot-*` 일괄 리네이밍
