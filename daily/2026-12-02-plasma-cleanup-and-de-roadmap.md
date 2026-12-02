@@ -1,0 +1,71 @@
+---
+date: 2026-12-02
+type: daily
+milestone: M0
+tags:
+  - devlog
+  - fedora
+  - dnf
+  - plasma
+  - roadmap
+  - rice-de
+blog_ready: draft
+summary: "KDE Plasma 세션 제거, 시스템 GUI 툴킷 감사, rice-de 마스터 로드맵 수립 및 devlog-writer 에이전트 구축"
+---
+
+# 2026-12-02 — Plasma 세션 정리, DE 로드맵 수립 및 개발일지 에이전트 구축
+
+## 1. 일일 작업 요약 (TL;DR)
+- **핵심 달성:**
+  - Fedora 45에서 KDE Plasma 세션(`plasma-desktop`, `plasma-workspace` 등 22개 패키지, 99 MiB)을 필수 패키지 보호 후 안전하게 제거
+  - 현재 사용 중인 전체 GUI 툴킷 감사 및 GTK/Qt 배제 가능성 분석
+  - 나만의 DE(`rice-de`) 5단계 마스터 로드맵([[roadmap]]) 및 핵심 아키텍처 전략([[ADR-001-zero-gtk-qt-de-strategy]]) 수립
+  - `git bare` + `git worktree`(`devlog` 브랜치) 기반 Obsidian 개발일지 저장소 및 `devlog-writer` 스킬 구축
+- **변경/영향 범위:**
+  - 시스템 패키지: `dnf mark user` 8개 보호 + `plasma-desktop`, `plasma-workspace` 등 22개 제거
+  - 신규 스킬: `~/.gemini/skills/devlog-writer/` (`SKILL.md` + 템플릿 3종)
+  - 신규 워크트리: `/home/han/Documents/Obsidian Vault/DE-Devlog` (`devlog` 브랜치)
+
+## 2. 엔지니어링 로그 & 트러블슈팅
+
+### 2.1. KDE Plasma 세션 제거 시 보호 패키지 및 연쇄 삭제 방어
+- **문제 / 목표:** MangoWC(`mango-rice.desktop`) 단독 사용 환경에서 불필요한 `plasma.desktop` 세션을 제거하되, 현재 사용 중인 `plasmalogin`·파일 포털·전원 관리·커서 테마가 망가지지 않아야 했다.
+- **원인 분석 (근거):**
+  - `/etc/dnf/protected.d/plasma-desktop.conf` 때문에 일반 `dnf remove plasma-desktop`은 차단됨.
+  - `dnf remove --assumeno --setopt=protected_packages= plasma-desktop plasma-workspace` 시뮬레이션 결과, 총 55개(183 MiB)가 제거 목록에 올라왔으며, 그중 실제로 사용 중인 `xdg-desktop-portal-kde`(`mango-portals.conf`의 `FileChooser=kde`), `tuned`/`tuned-ppd`(enabled), `breeze-cursor-theme`(GTK3/4 커서 테마 `breeze_cursors`), `plasma-integration`, `qqc2-breeze-style`, `udev-hid-bpf`, `ddcutil`이 **미사용 의존성(autoremove)**으로 함께 제거될 위험이 있었다.
+- **해결 및 구현:**
+  ```bash
+  sudo dnf mark user xdg-desktop-portal-kde tuned tuned-ppd \
+    breeze-cursor-theme plasma-integration qqc2-breeze-style \
+    udev-hid-bpf ddcutil
+  sudo dnf remove -y --setopt=protected_packages= plasma-desktop plasma-workspace
+  ```
+- **검증 결과:**
+  - 총 22개 패키지(99 MiB)만 깔끔하게 제거됨.
+  - `/usr/share/wayland-sessions/`에 `mango-rice.desktop`만 잔존 확인.
+  - `plasma-login-manager`(`plasmalogin.service` enabled), `dolphin`, `polkit-kde` 및 보호한 8개 패키지 정상 유지 확인.
+
+### 2.2. 시스템 GUI 툴킷 감사 & GTK/Qt 배제 진단
+- **발견 사항:**
+  - 현재 상시 실행 툴킷: Rust 네이티브(`rice-shell`), GPUI(`Zed`), Qt6(`plasmalogin`, `xdg-desktop-portal-kde`), GTK3(`xfce-polkit`, `xdg-desktop-portal-gtk`, `firefox-devedition`), Chromium/Electron(Flatpak), GLFW/OpenGL(`kitty`), wlroots(`mango`).
+  - `rpm -q --whatrequires 'libgtk-3.so.0()(64bit)'` 조회 결과, 호스트 `firefox-devedition`은 리눅스 Wayland에서도 GTK3 없이는 실행 불가하며 `libdecor`, `gstreamer1-plugins-bad-free`, `nvidia-settings` 등이 GTK3에 의존함.
+  - 따라서 호스트 패키지 100% 강제 삭제 대신 **세션 런타임 Zero GTK/Qt + 무거운 앱 Flatpak 격리** 전략을 채택.
+
+## 3. 아키텍처 의사결정 (ADR)
+- [[ADR-001-zero-gtk-qt-de-strategy]] — Build(`rice-shell`, `rice-ui`, `zbus` 데몬) / Adopt(`mango`, `greetd`, `yazi`) / Isolate(Flatpak) 경계 확정.
+
+## 4. 학습 노트 (Rust / Wayland / Linux)
+> *Spring / React 관점 비유 포함*
+
+- **핵심 개념 1 — `dnf mark user` (패키지 설치 사유 관리):**
+  - `npm`/`Gradle`에서 직접 선언한 `dependencies`(User-installed)와 전이 의존성(Transitive dependency)의 차이와 같다. `plasma-desktop`을 지울 때 전이 의존성이었던 `tuned`나 `xdg-desktop-portal-kde`가 같이 GC(autoremove)되는 것을 막으려면, `dnf mark user`로 "직접 의존성"으로 승격시켜야 한다.
+- **핵심 개념 2 — XDG Desktop Portal & D-Bus:**
+  - **Spring의 인터페이스(Port) + 구현체(Adapter) 패턴**과 같다. Flatpak 앱(샌드박스)은 "파일을 열고 싶다(`FileChooser`)"고 D-Bus 인터페이스만 호출하고, 실제 UI 구현체는 `mango-portals.conf` 설정에 따라 `kde`, `gtk`, 또는 `termfilechooser`(`yazi`)로 갈아끼울 수 있다.
+- **내 DE에 적용할 포인트:**
+  - `rice-shell`이 `zbus`로 `org.freedesktop.Notifications`, `org.freedesktop.PolicyKit1.AuthenticationAgent`, `org.freedesktop.impl.portal.Settings` 어댑터를 직접 구현하면, 외부 앱 수정 없이도 시스템 전체 UI를 Liquid Glass로 통일할 수 있다.
+
+## 5. 블로그 글감 포인트 & 다음 할 일
+- **블로그 포인트:** *"Fedora KDE Spin에서 시작해 GTK/Qt 없는 나만의 Rust Wayland DE로 가는 아키텍처 설계기"* — `dnf mark user` 실전 방어 사례 + Build/Adopt/Isolate 경계표가 좋은 도입부가 됨.
+- **Next:**
+  - [ ] [[roadmap]] 3가지 아키텍처 결정 확정 (`rice-ui + taffy` 여부, 파일 선택기 전략, M0 vs M1 착수 지점)
+  - [ ] M0 첫 작업 착수 (`greetd` 전환 또는 `yazi` + `termfilechooser` 검증)
