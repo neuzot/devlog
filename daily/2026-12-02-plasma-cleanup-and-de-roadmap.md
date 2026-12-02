@@ -143,6 +143,7 @@ summary: "KDE Plasma 세션 제거, 시스템 GUI 툴킷 감사, rice-de 마스�
 - **검증:** 0 warning, 5/5 테스트 통과, 릴리스 재설치 후 `neuzot-portal.service` + `neuzot-store.service` 동시 `active` 확인.
 - **실전 트러블슈팅 (`b415b94`):** 브라우저 `Ctrl+O` 시 창이 깜빡이고 즉시 꺼짐 → 직접 재현 결과 `#[tokio::main]` 안에서 `zbus::blocking::Connection` 호출로 `Cannot start a runtime from within a runtime` 패닉 발생. `main()`을 동기 진입점으로 분리(데몬 모드에서만 `Runtime::new()`) 후 PTY 스모크 테스트(`HAS_NOFS_HEADER: True`, `HAS_ROADMAP: True`, `HAS_PANIC: False`) 통과.
 - **M3-3 신뢰성 & Zero-Friction 고도화:** ADR-003 대응으로 `neuzot-store`에 SQLite WAL, `active_space` 영속화(`space use`, `GetActiveSpace`/`SetActiveSpace`), 유령 객체 `gc`, JSON 스냅샷 `backup` 탑재(6/6 테스트 통과). `neuzot-portal` `SaveFile` 자동 등록을 `active_space`로 직결.
+- **M2 Cargo Workspace 모노레포 구축 (`~/.local/share/proj/neuzot`, `neuzot/neuzot`):** `crates/(neuzot-proto, neuzot-ui, neuzot-input)` + `apps/(neuzot-store, neuzot-portal, neuzot-polkit, neuzot-notify, neuzot-tray, neuzot-lock)` 9개 크레이트를 Strict DAG Clean-Cut 격리 규약(`ARCHITECTURE.md`)으로 통합. `cargo test --workspace` 0 warning · **26/26 통과**. 실측 RAM: `neuzot-*` 5개 데몬 합계 **28.9 MiB** (전체 RAM 31 GiB 중 0.09%).
 
 ## 3. 아키텍처 의사결정 (ADR)
 - [[ADR-001-zero-gtk-qt-de-strategy]] — Build(`rice-shell`, `rice-ui`, `zbus` 데몬) / Adopt(`mango`, `greetd`, `yazi`) / Isolate(Flatpak) 경계 확정.
