@@ -31,8 +31,8 @@ summary: "호스트·세션 런타임에서 GTK/Qt를 배제하고, 무거운 �
 
 ## 3. 결정 (Decision)
 - **선택:** **Option B (Build-Adopt-Isolate 전략)**
-  - **Build:** `rice-shell`, `rice-ui`(+ `taffy`), `rice-input`, `zbus` 기반 Freedesktop D-Bus 서버(알림/트레이/Polkit/Settings), `rice-lock`
-  - **Adopt:** `mango` (컴포지터), `greetd` (DM), `xdg-desktop-portal-wlr`, `termfilechooser + yazi`, `kitty`, `imv`, `fcitx5` 코어
+  - **Build:** `rice-shell`, `rice-ui`(+ `taffy`), `rice-input`, **`rice-portal` (`zbus` 기반 `FileChooser`/`Settings` 포털)**, `zbus` 기반 Freedesktop D-Bus 서버(알림/트레이/Polkit), `rice-lock`
+  - **Adopt:** `mango` (컴포지터), `greetd` (DM), `xdg-desktop-portal-wlr`, `yazi`, `kitty`, `imv`/`swayimg`, `fcitx5` 코어
   - **Isolate:** 브라우저(Firefox/Brave), IDE(Zed), Obsidian, Steam 등 무거운 앱은 전부 **Flatpak**으로 격리
 
 ## 4. 결과 및 트레이드오프 (Consequences)
