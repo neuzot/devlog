@@ -49,7 +49,7 @@ summary: "Neuzot 0S 마스터 로드맵 — Mercury OS 철학 기반 Zero GTK/Qt
 ### M0. Zero GTK/Qt 런타임 달성 & `neuzot-portal` 착수
 - [x] KDE Plasma 세션(`plasma-desktop`, `plasma-workspace`) 제거 및 필수 패키지 보호 (2026-12-02)
 - [x] 개발일지 에이전트(`devlog-writer`) 및 `devlog` git worktree 구축 (2026-12-02)
-- [x] DM 전환: `plasmalogin` → `greetd` (autologin + `tuigreet` 폴백) *(재부팅 검증 대기)*
+- [x] DM 전환: `plasmalogin` → `greetd` (autologin + `tuigreet` 폴백) — 재부팅 검증 및 `plasma-login-manager` 제거(179 MiB) 완료 (2026-12-02)
 - [x] 브랜드 및 철학 확정: **`Neuzot 0S`** (Mercury OS + No-Filesystem, [[ADR-002-neuzot-0s-naming-and-no-fs-vision]])
 - [x] **자체 포털 개발 (`neuzot-portal`):** Rust + `zbus` 기반 `org.freedesktop.impl.portal.FileChooser` + `Settings` + 내장 TUI 피커 구현 및 E2E D-Bus 검증 완료 (2026-12-02)
 - [ ] 앱 격리·대체: 호스트 Firefox → Flatpak, `dolphin` 대체, `Gwenview` → `swayimg`/`imv`

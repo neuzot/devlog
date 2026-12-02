@@ -80,6 +80,10 @@ summary: "KDE Plasma 세션 제거, 시스템 GUI 툴킷 감사, rice-de 마스�
 - **제거 대상:** `xdg-desktop-portal-kde`, `dolphin`, `waybar`, `wofi`, `wlogout`, `quickshell`, `plasma-integration`, `qqc2-breeze-style` 및 미사용 의존성(`gtk-layer-shell`, `gtkmm3.0`, `kf5-*`, `qt5-qtquickcontrols*`, `baloo-widgets`, `konsole-part`, `kio-fuse` 등 총 40개).
 - **검증 결과:** `xdg-desktop-portal.service`, `neuzot-portal.service` active 유지, `greetd`/`tuned`/`tuned-ppd` enabled 유지.
 
+### 2.6. `greetd` 실부팅 검증 및 `plasma-login-manager` 제거 (16개, 179 MiB 확보)
+- **검증 결과:** 재부팅 후 `greetd.service` active (4 MiB), `plasmalogin`/`kwin` 프로세스 0개, `neuzot-portal.service` 자동 활성화 확인 → **실행 세션 Qt 프로세스 0% 달성**.
+- **정리:** `IBM Plex Sans KR`, `D2KodingLigature Nerd Font`, `Noto Sans CJK KR` 등 한글 폰트가 별도 설치되어 있어 `plasma-login-manager` 등 16개(179 MiB) 일괄 제거 완료.
+
 ## 3. 아키텍처 의사결정 (ADR)
 - [[ADR-001-zero-gtk-qt-de-strategy]] — Build(`rice-shell`, `rice-ui`, `zbus` 데몬) / Adopt(`mango`, `greetd`, `yazi`) / Isolate(Flatpak) 경계 확정.
 
