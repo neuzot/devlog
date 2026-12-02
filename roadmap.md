@@ -35,7 +35,7 @@ summary: "나만의 Zero GTK/Qt Wayland DE(rice-de) 마스터 로드맵 (M0~M4)"
 ### M0. Zero GTK/Qt 런타임 달성 (기반 정리)
 - [x] KDE Plasma 세션(`plasma-desktop`, `plasma-workspace`) 제거 및 필수 패키지 보호 (2026-12-02)
 - [x] 개발일지 에이전트(`devlog-writer`) 및 `devlog` git worktree 구축 (2026-12-02)
-- [ ] DM 전환: `plasmalogin` → `greetd` (autologin + `tuigreet` 폴백)
+- [x] DM 전환: `plasmalogin` → `greetd` (autologin + `tuigreet` 폴백) *(설정·서비스 전환 완료, 재부팅 검증 대기)*
 - [ ] 파일 선택 포털 전환: `xdg-desktop-portal-kde/gtk` → `xdg-desktop-portal-termfilechooser` + `yazi`
 - [ ] 앱 격리·대체: 호스트 Firefox → Flatpak, `dolphin` → `yazi`, `Gwenview` → `imv`/`swayimg`
 - [ ] 호스트 잔여 Qt/GTK 패키지 대규모 정리 (`kwin-wayland`, `xfce-polkit`, `waybar`, `wofi`, `wlogout`, `quickshell` 등)

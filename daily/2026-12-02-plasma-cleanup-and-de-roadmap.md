@@ -51,6 +51,18 @@ summary: "KDE Plasma 세션 제거, 시스템 GUI 툴킷 감사, rice-de 마스�
   - `rpm -q --whatrequires 'libgtk-3.so.0()(64bit)'` 조회 결과, 호스트 `firefox-devedition`은 리눅스 Wayland에서도 GTK3 없이는 실행 불가하며 `libdecor`, `gstreamer1-plugins-bad-free`, `nvidia-settings` 등이 GTK3에 의존함.
   - 따라서 호스트 패키지 100% 강제 삭제 대신 **세션 런타임 Zero GTK/Qt + 무거운 앱 Flatpak 격리** 전략을 채택.
 
+### 2.3. DM 전환 (`plasmalogin` → `greetd` + `tuigreet`) 및 잠재 버그 사전 차단
+- **목표:** Qt6/KWin 기반 `plasmalogin`을 Rust 기반 `greetd`로 교체(자동 로그인 + 로그아웃 시 `tuigreet` TUI 폴백).
+- **사전 발견한 치명적 버그 3건:**
+  1. 기존 `/etc/greetd/config.toml`에 `user = "greeter"`가 적혀 있었으나, Fedora 45의 `greetd` 패키지 유저는 `greetd`(uid 964)여서 그대로 활성화하면 부팅 로그인 실패 위험.
+  2. `/usr/share/wayland-sessions/mango-rice.desktop`의 `Exec=/ruukr/.local/bin/rice-session`이 존재하지 않는 구 경로여서 `/home/han/.local/bin/rice-session`으로 수정.
+  3. `[initial_session]`이 누락되어 자동 로그인이 동작하지 않을 상태였으며, `/var/cache/tuigreet` 디렉토리도 미생성 상태였음.
+- **해결 및 구현:**
+  - `/etc/greetd/config.toml`에 `[initial_session]`(`han`, `/home/han/.local/bin/rice-session`) + `[default_session]`(`greetd`, `tuigreet`) 구성 및 `/var/cache/tuigreet`(`greetd:greetd`) 생성 + `restorecon`.
+  - `sudo systemctl disable plasmalogin.service && sudo systemctl enable greetd.service` (현재 세션 유지, 다음 재부팅부터 적용).
+- **검증 결과:**
+  - `tomllib` 파싱 OK, `display-manager.service → /usr/lib/systemd/system/greetd.service`, SELinux `xdm_etc_t` 정상 확인. (`plasmalogin` 패키지는 재부팅 검증 통과 후 제거 예정)
+
 ## 3. 아키텍처 의사결정 (ADR)
 - [[ADR-001-zero-gtk-qt-de-strategy]] — Build(`rice-shell`, `rice-ui`, `zbus` 데몬) / Adopt(`mango`, `greetd`, `yazi`) / Isolate(Flatpak) 경계 확정.
 
