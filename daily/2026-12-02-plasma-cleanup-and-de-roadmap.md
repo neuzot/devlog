@@ -63,6 +63,19 @@ summary: "KDE Plasma 세션 제거, 시스템 GUI 툴킷 감사, rice-de 마스�
 - **검증 결과:**
   - `tomllib` 파싱 OK, `display-manager.service → /usr/lib/systemd/system/greetd.service`, SELinux `xdm_etc_t` 정상 확인. (`plasmalogin` 패키지는 재부팅 검증 통과 후 제거 예정)
 
+### 2.4. `Neuzot 0S` 첫 네이티브 컴포넌트 `neuzot-portal` 개발 및 E2E D-Bus 검증
+- **목표:** 외부 C/CLI 도구(`xdg-desktop-portal-termfilechooser`, `fzf`, `yazi`)나 GTK/Qt 포털 없이 Rust 단일 바이너리로 `FileChooser` + `Settings` XDG 포털 구현.
+- **아키텍처 구현 (`~/.local/share/proj/neuzot-portal`, `proj/neuzot-portal`):**
+  - `PickerBackend` trait(Strategy 패턴)으로 D-Bus 계층과 UI 피커 분리 → 현재 `KittyBuiltinBackend`(`kitty -e neuzot-portal picker`), 추후 M3에서 `neuzot-store` + `neuzot-ui` Liquid Glass Object Picker로 무중단 교체 가능.
+  - `org.freedesktop.impl.portal.FileChooser` (`OpenFile`, `SaveFile`, `SaveFiles` + `Request.Close` 취소 처리)
+  - `org.freedesktop.impl.portal.Settings` (`ReadAll`, `Read`, `ReadOne`, `version=2` — 다크모드 `color-scheme=1`, Liquid Glass `accent-color=(0.38, 0.65, 0.98)`)
+  - 내장 `crossterm` TUI 피커 (`neuzot-portal picker`): 실시간 퍼지 필터링, 디렉토리 탐색, 다중 선택, 저장 파일명 입력, 숨김 파일 토글.
+- **트러블슈팅:**
+  - `xdg-desktop-portal` 재시작 직후 `journalctl --user -u xdg-desktop-portal`에서 `Error loading /usr/share/xdg-desktop-portal/portals/neuzot.portal: 허가 거부` 발견 → `sudo chmod 0644`로 해결.
+- **검증 결과:**
+  - `cargo test` 5/5 통과, 0 warning, 릴리스 바이너리 2.4 MiB (`/home/han/.local/bin/neuzot-portal`).
+  - `busctl --user call org.freedesktop.portal.Desktop /org/freedesktop/portal/desktop org.freedesktop.portal.Settings ReadAll as 1 org.freedesktop.appearance`에서 `neuzot-portal`의 `color-scheme=1`, `accent-color=(0.38, 0.65, 0.98)` 정상 반환 확인 (`xdg-desktop-portal-kde` 실행 완전 제거).
+
 ## 3. 아키텍처 의사결정 (ADR)
 - [[ADR-001-zero-gtk-qt-de-strategy]] — Build(`rice-shell`, `rice-ui`, `zbus` 데몬) / Adopt(`mango`, `greetd`, `yazi`) / Isolate(Flatpak) 경계 확정.
 
