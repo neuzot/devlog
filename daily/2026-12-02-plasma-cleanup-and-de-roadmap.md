@@ -76,6 +76,10 @@ summary: "KDE Plasma 세션 제거, 시스템 GUI 툴킷 감사, rice-de 마스�
   - `cargo test` 5/5 통과, 0 warning, 릴리스 바이너리 2.4 MiB (`/home/han/.local/bin/neuzot-portal`).
   - `busctl --user call org.freedesktop.portal.Desktop /org/freedesktop/portal/desktop org.freedesktop.portal.Settings ReadAll as 1 org.freedesktop.appearance`에서 `neuzot-portal`의 `color-scheme=1`, `accent-color=(0.38, 0.65, 0.98)` 정상 반환 확인 (`xdg-desktop-portal-kde` 실행 완전 제거).
 
+### 2.5. 호스트 Qt/GTK 1차 다이어트 (40개 패키지, 90 MiB 확보)
+- **제거 대상:** `xdg-desktop-portal-kde`, `dolphin`, `waybar`, `wofi`, `wlogout`, `quickshell`, `plasma-integration`, `qqc2-breeze-style` 및 미사용 의존성(`gtk-layer-shell`, `gtkmm3.0`, `kf5-*`, `qt5-qtquickcontrols*`, `baloo-widgets`, `konsole-part`, `kio-fuse` 등 총 40개).
+- **검증 결과:** `xdg-desktop-portal.service`, `neuzot-portal.service` active 유지, `greetd`/`tuned`/`tuned-ppd` enabled 유지.
+
 ## 3. 아키텍처 의사결정 (ADR)
 - [[ADR-001-zero-gtk-qt-de-strategy]] — Build(`rice-shell`, `rice-ui`, `zbus` 데몬) / Adopt(`mango`, `greetd`, `yazi`) / Isolate(Flatpak) 경계 확정.
 

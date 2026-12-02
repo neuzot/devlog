@@ -53,7 +53,7 @@ summary: "Neuzot 0S 마스터 로드맵 — Mercury OS 철학 기반 Zero GTK/Qt
 - [x] 브랜드 및 철학 확정: **`Neuzot 0S`** (Mercury OS + No-Filesystem, [[ADR-002-neuzot-0s-naming-and-no-fs-vision]])
 - [x] **자체 포털 개발 (`neuzot-portal`):** Rust + `zbus` 기반 `org.freedesktop.impl.portal.FileChooser` + `Settings` + 내장 TUI 피커 구현 및 E2E D-Bus 검증 완료 (2026-12-02)
 - [ ] 앱 격리·대체: 호스트 Firefox → Flatpak, `dolphin` 대체, `Gwenview` → `swayimg`/`imv`
-- [ ] 호스트 잔여 Qt/GTK 패키지 정리 (`plasma-login-manager`, `kwin-wayland`, `xfce-polkit`, `waybar`, `wofi`, `wlogout`, `quickshell` 등)
+- [x] 호스트 잔여 Qt/GTK 패키지 1차 정리 (`xdg-desktop-portal-kde`, `dolphin`, `waybar`, `wofi`, `wlogout`, `quickshell` 등 40개, 90 MiB 제거, 2026-12-02) *(`plasma-login-manager`·`kwin-wayland`는 `greetd` 재부팅 검증 후, `xfce-polkit`은 M1 Polkit 구현 후 제거)*
 
 ### M1. 세션 감독 & Freedesktop 시스템 통합 (“정식 DE”의 골격)
 - [ ] `rice-autostart` bash `&` 실행 → `systemd --user` (`neuzot-session.target`) 전환
