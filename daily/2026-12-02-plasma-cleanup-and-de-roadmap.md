@@ -135,6 +135,13 @@ summary: "KDE Plasma 세션 제거, 시스템 GUI 툴킷 감사, rice-de 마스�
   - `org.neuzot.Store` D-Bus 서버 + `neuzot-store.service` (`active`, 7.2 MiB) + CLI(`space`, `ingest`, `mirror`, `search`, `list`).
   - **검증:** 0 warning, 4/4 단위 테스트 통과, 4.2 MiB 바이너리(`/home/han/.local/bin/neuzot-store`). `DE-Devlog` 4개 문서 `ingest` 후 `busctl` 실시간 `Search("roadmap")` E2E 통과.
 
+### 2.14. M3-2: `neuzot-portal` ↔ `neuzot-store` No-FS 브리지 완성
+- **구현 (`~/.local/share/proj/neuzot-portal`):**
+  - `store_client.rs`: `org.neuzot.Store` 동기/비동기 D-Bus 클라이언트 (`ListSpaces`, `ListObjects`, `Search`, `TouchObject`, `RegisterObject`).
+  - `picker.rs`: `Open` 시 `neuzot-store`에 객체가 있으면 **기본 `[NEUZOT OBJECTS · No-FS]` 뷰**로 시작 — 상단 Space 탭(`Left`/`Right` 전환), 실시간 FTS5/한글 검색, 선택 시 `TouchObject`로 Frecency 자동 갱신, `Ctrl+F`로 언제든 POSIX 폴더 뷰 토글.
+  - `file_chooser.rs`: `SaveFile` 완료 시 저장 경로를 자동으로 `neuzot-store` `Inbox`에 등록.
+- **검증:** 0 warning, 5/5 테스트 통과, 릴리스 재설치 후 `neuzot-portal.service` + `neuzot-store.service` 동시 `active` 확인.
+
 ## 3. 아키텍처 의사결정 (ADR)
 - [[ADR-001-zero-gtk-qt-de-strategy]] — Build(`rice-shell`, `rice-ui`, `zbus` 데몬) / Adopt(`mango`, `greetd`, `yazi`) / Isolate(Flatpak) 경계 확정.
 

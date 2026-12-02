@@ -69,7 +69,7 @@ summary: "Neuzot 0S 마스터 로드맵 — Mercury OS 철학 기반 Zero GTK/Qt
 
 ### M3. No-Filesystem 핵심 (`neuzot-store`) & Mercury UX 구현
 - [x] **`neuzot-store` 프로토타입:** SQLite + FTS5 + N:M Space/Flow Mirroring + `org.neuzot.Store` D-Bus + CLI 구축 및 실데이터 `ingest`/`Search` E2E 통과 (`neuzot/neuzot-store`, 2026-12-02)
-- [ ] **`neuzot-portal` ↔ `neuzot-store` 연동:** 기존 POSIX/Flatpak 앱의 파일 열기·저장 요청을 **의도·Space 기반 Object Picker**로 중계 (No-FS 브리지 완성)
+- [x] **`neuzot-portal` ↔ `neuzot-store` 연동:** `OpenFile` 시 기본 **No-FS Object / Space 뷰** (`Left`/`Right` Space 전환, 실시간 FTS5 검색, `Ctrl+F` POSIX 토글) + `SaveFile` 시 자동 객체 등록 완성 (2026-12-02)
 - [ ] **Locus & Flows UI:** `neuzot-shell`에 자연어/명령 기반 **Locus 액션바**와 연속 모듈 워크플로우(**Flows**), 의도별 작업 공간(**Spaces**) 도입
 - [ ] 통합 제어 센터 (PipeWire, 네트워크, 블루투스, 디스플레이, `neuzot-keymap`/QMK)
 
