@@ -141,9 +141,12 @@ summary: "KDE Plasma 세션 제거, 시스템 GUI 툴킷 감사, rice-de 마스�
   - `picker.rs`: `Open` 시 `neuzot-store`에 객체가 있으면 **기본 `[NEUZOT OBJECTS · No-FS]` 뷰**로 시작 — 상단 Space 탭(`Left`/`Right` 전환), 실시간 FTS5/한글 검색, 선택 시 `TouchObject`로 Frecency 자동 갱신, `Ctrl+F`로 언제든 POSIX 폴더 뷰 토글.
   - `file_chooser.rs`: `SaveFile` 완료 시 저장 경로를 자동으로 `neuzot-store` `Inbox`에 등록.
 - **검증:** 0 warning, 5/5 테스트 통과, 릴리스 재설치 후 `neuzot-portal.service` + `neuzot-store.service` 동시 `active` 확인.
+- **실전 트러블슈팅 (`b415b94`):** 브라우저 `Ctrl+O` 시 창이 깜빡이고 즉시 꺼짐 → 직접 재현 결과 `#[tokio::main]` 안에서 `zbus::blocking::Connection` 호출로 `Cannot start a runtime from within a runtime` 패닉 발생. `main()`을 동기 진입점으로 분리(데몬 모드에서만 `Runtime::new()`) 후 PTY 스모크 테스트(`HAS_NOFS_HEADER: True`, `HAS_ROADMAP: True`, `HAS_PANIC: False`) 통과.
 
 ## 3. 아키텍처 의사결정 (ADR)
 - [[ADR-001-zero-gtk-qt-de-strategy]] — Build(`rice-shell`, `rice-ui`, `zbus` 데몬) / Adopt(`mango`, `greetd`, `yazi`) / Isolate(Flatpak) 경계 확정.
+- [[ADR-002-neuzot-0s-naming-and-no-fs-vision]] — `Neuzot 0S` 브랜드 확정 및 Mercury OS 기반 No-Filesystem 전략.
+- [[ADR-003-no-fs-risks-and-mitigations]] — No-Filesystem 4대 리스크(데이터 드리프트·분류 피로감·SPOF·코드 트리) 및 자작 DE 스택 3대 리스크 완화 전략.
 
 ## 4. 학습 노트 (Rust / Wayland / Linux)
 > *Spring / React 관점 비유 포함*
