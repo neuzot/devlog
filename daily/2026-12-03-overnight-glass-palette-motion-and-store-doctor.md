@@ -29,6 +29,9 @@ summary: "야간 자율 개발 리포트 — 8축 디자인 클론 검수기, ne
 | 4 | `feat/raycast-audit-p1-polish` | `bca0c00` | `design-clone-inspector` 실화면 검수에서 도출된 P1/P2 전량 수정 (`Translate` 6버튼 박스 공해 제거·Stop 버튼 톤 절제, `Control Center` 세로 막대 제거·Title Case 통일, `Portal` 세로 막대·우측 메타 알약 박스 제거, `Polkit` 배지/인풋 보더 미세 보정) | 102 passed, release 배포 |
 | 5 | `feat/neuzot-ui-motion-springs` | `29c4ebe` | `crates/neuzot-ui/src/motion.rs` — 임계 감쇠 `Spring` (`RAYCAST_SNAPPY`/`GENTLE`/`LIST_FOCUS`), 프레임레이트 독립 `exp_decay`, `ease_out_cubic`/`expo` 물리 모듈 추가 | `neuzot-ui` 8/8 passed |
 | 6 | `feat/neuzot-store-doctor-and-stats` | `142eb80` | `neuzot-store stats` 및 `neuzot-store doctor [--repair]` (유실 파일 탐지·FTS5 드리프트 검출 및 자동 재구축) 추가 및 배포 | `neuzot-store` 7/7 passed, 실 DB 정상(`25 objects`, `fts_desynced: false`) |
+| 7 | `feat/mango-ipc-socket-autodiscovery` | `8058e71` | 좌메타 더블탭 번역기(`tr_popup`·`cursor_ocr`) 및 WM IPC의 `MANGO_INSTANCE_SIGNATURE` 누락 에러 근본 해결 (`mango_ipc::mmsg_command()` 소켓 자동 탐색 + `rice-autostart`/`neuzot-session` 환경 임포트 보강) | `neuzot-shell` 91/91 passed, 커서 옆 팝업 실화면 확인 |
+| 8 | `feat/neuzot-shell-motion-wiring` | `fcb6412` | `DrawerState::step_animations()`를 `neuzot-ui::Spring(RAYCAST_SNAPPY)` + `exp_decay`로 통합 및 0-CPU 수렴 단위 테스트 추가 | `neuzot-shell` 92/92 passed |
+| 9 | `feat/neuzot-store-space-export` | `4d7dbba` | `neuzot-store export <space|*> [--markdown|--json] [--out <file>]` (심볼릭링크 없는 Space 스냅샷 익스포터) 추가 및 배포 | `neuzot-store` 8/8 passed |
 
 ## 3. 도구 및 스킬 업그레이드 (`ho` / `ruukr`)
 - **`design-clone-inspector` 8축 확장**: `SKILL.md`에 8번째 축(**애니메이션 & 모션 질감**)을 추가하고, `capture-motion.py` (`inspect-web` CDP 타이밍 추출 + `filmstrip` `grim -l 0` 고속 키프레임 시트·프레임간 RGB 델타 측정)를 구축했다.
@@ -43,6 +46,6 @@ summary: "야간 자율 개발 리포트 — 8축 디자인 클론 검수기, ne
 - *(자동 잠금 방지를 위해 `neuzot-idle.service` 중지 후 2차 재캡처 완료)*
 
 ## 5. 최종 통합 검증
-- `cargo test --workspace`: **127 passed / 0 failed / 1 ignored / 0 warnings**
+- `cargo test --workspace`: **130 passed / 0 failed / 1 ignored / 0 warnings**
 - `os/scripts/verify-os.sh`: **20 / 20 PASS**
-- `systemd --user` 7개 핵심 서비스(`neuzot-shell`, `neuzot-store`, `neuzot-portal`, `neuzot-polkit`, `neuzot-notify`, `neuzot-tray`, `neuzot-idle`): **전원 `active`**
+- `systemd --user` 핵심 서비스(`neuzot-shell`, `neuzot-store`, `neuzot-portal`, `neuzot-polkit`, `neuzot-notify`, `neuzot-tray`): **전원 `active`** (`neuzot-idle.service`는 작업 중 자동 잠금 방지를 위해 `inactive` 유지)
