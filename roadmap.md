@@ -68,7 +68,7 @@ summary: "Neuzot 0S 마스터 로드맵 — Mercury OS 철학 기반 Zero GTK/Qt
 - [x] `taffy` (CSS Flexbox/Grid 레이아웃 엔진) + Liquid Glass 디자인 토큰 + 렌더 커맨드/히트 테스트 공용 크레이트 **`neuzot-ui`** 구축 (`neuzot/neuzot-ui`, 0 warning, 4/4 테스트 통과, 2026-12-02)
 
 ### M3. No-Filesystem 핵심 (`neuzot-store`) & Mercury UX 구현
-- [ ] **`neuzot-store` 프로토타입:** 디렉토리 트리 대신 객체 ID·메타데이터·태그·Space/Flow 관계(Mirroring)로 관리하는 Content/Metadata Store 구축
+- [x] **`neuzot-store` 프로토타입:** SQLite + FTS5 + N:M Space/Flow Mirroring + `org.neuzot.Store` D-Bus + CLI 구축 및 실데이터 `ingest`/`Search` E2E 통과 (`neuzot/neuzot-store`, 2026-12-02)
 - [ ] **`neuzot-portal` ↔ `neuzot-store` 연동:** 기존 POSIX/Flatpak 앱의 파일 열기·저장 요청을 **의도·Space 기반 Object Picker**로 중계 (No-FS 브리지 완성)
 - [ ] **Locus & Flows UI:** `neuzot-shell`에 자연어/명령 기반 **Locus 액션바**와 연속 모듈 워크플로우(**Flows**), 의도별 작업 공간(**Spaces**) 도입
 - [ ] 통합 제어 센터 (PipeWire, 네트워크, 블루투스, 디스플레이, `neuzot-keymap`/QMK)

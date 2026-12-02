@@ -128,6 +128,13 @@ summary: "KDE Plasma 세션 제거, 시스템 GUI 툴킷 감사, rice-de 마스�
   - `layout.rs`: `taffy 0.7` 기반 Flexbox/Grid 레이아웃 계산 → 렌더러 독립적 `DrawCommand`(`GlassRect`, `SolidRect`, `Text`) + Z-order 역순 `hit_test`.
 - **검증 결과:** 루프 1회차(원패스 80초) → 호스트 `cargo test`(5초, `taffy 0.7` API 차이 4건 포착) → 루프 2회차(25초) → **1.49초 만에 0 warning, 4/4 단위 테스트 통과**. `github.com/neuzot/neuzot-ui` 푸시 완료.
 
+### 2.13. `neuzot-lock` 실전 트러블슈팅 (`Protocol error 3`) 및 M3-1 `neuzot-store` 구축
+- **트러블슈팅 (`neuzot-lock`):** 5분 유휴 후 `neuzot-idle`이 `neuzot-lock`을 실행했을 때, 초기 `output_state.outputs()` 생성과 `OutputHandler::new_output()` 콜백이 같은 `wl_output`에 `create_lock_surface`를 중복 호출 → `ext_session_lock_v1 error 3` 크래시 → Wayland 보안 스펙상 세션 영구 잠금 발생. `new_output()`에 중복 체크 가드 추가(`db86471`) 후 실잠금·해제 정상 검증 완료.
+- **M3-1 `neuzot-store` 구현 (`~/.local/share/proj/neuzot-store`, `neuzot/neuzot-store`):**
+  - `rusqlite` (bundled SQLite + FTS5) 기반 5개 테이블(`spaces`, `flows`, `objects`, `space_objects` N:M Mirroring, `object_tags`) + FTS5/LIKE 하이브리드 검색(한글/부분 문자열 지원).
+  - `org.neuzot.Store` D-Bus 서버 + `neuzot-store.service` (`active`, 7.2 MiB) + CLI(`space`, `ingest`, `mirror`, `search`, `list`).
+  - **검증:** 0 warning, 4/4 단위 테스트 통과, 4.2 MiB 바이너리(`/home/han/.local/bin/neuzot-store`). `DE-Devlog` 4개 문서 `ingest` 후 `busctl` 실시간 `Search("roadmap")` E2E 통과.
+
 ## 3. 아키텍처 의사결정 (ADR)
 - [[ADR-001-zero-gtk-qt-de-strategy]] — Build(`rice-shell`, `rice-ui`, `zbus` 데몬) / Adopt(`mango`, `greetd`, `yazi`) / Isolate(Flatpak) 경계 확정.
 
