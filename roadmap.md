@@ -52,26 +52,26 @@ summary: "Neuzot 0S 마스터 로드맵 — Mercury OS 철학 기반 Zero GTK/Qt
 - [x] DM 전환: `plasmalogin` → `greetd` (autologin + `tuigreet` 폴백) — 재부팅 검증 및 `plasma-login-manager` 제거(179 MiB) 완료 (2026-12-02)
 - [x] 브랜드 및 철학 확정: **`Neuzot 0S`** (Mercury OS + No-Filesystem, [[ADR-002-neuzot-0s-naming-and-no-fs-vision]])
 - [x] **자체 포털 개발 (`neuzot-portal`):** Rust + `zbus` 기반 `org.freedesktop.impl.portal.FileChooser` + `Settings` + 내장 TUI 피커 구현 및 E2E D-Bus 검증 완료 (2026-12-02)
-- [ ] 앱 격리·대체: 호스트 Firefox → Flatpak, `dolphin` 대체, `Gwenview` → `swayimg`/`imv`
+- [x] 앱 격리·대체: `dolphin` 대체, `org.kde.gwenview` Flatpak 제거 완료 *(호스트 Firefox는 사용자 선택으로 유지, 2026-12-03 — **M0 100% 완료!**)*
 - [x] 호스트 잔여 Qt/GTK 패키지 1차 정리 (`xdg-desktop-portal-kde`, `dolphin`, `waybar`, `wofi`, `wlogout`, `quickshell` 등 40개, 90 MiB 제거, 2026-12-02) *(`plasma-login-manager`·`kwin-wayland`는 `greetd` 재부팅 검증 후, `xfce-polkit`은 M1 Polkit 구현 후 제거)*
 
 ### M1. 세션 감독 & Freedesktop 시스템 통합 (“정식 DE”의 골격)
 - [x] `rice-autostart` bash `&` 실행 → `systemd --user` (`neuzot-session.target` + 6개 유닛) 전환 및 `systemd-analyze --user verify` 검증 완료 (2026-12-02)
-- [x] `zbus` 기반 `org.freedesktop.PolicyKit1.AuthenticationAgent` (`neuzot-polkit` 구현, `polkitd` 등록 검증 및 `xfce-polkit` 대체, 2026-12-02)
+- [x] `zbus` 기반 `org.freedesktop.PolicyKit1.AuthenticationAgent` (`neuzot-polkit` 구현, `polkitd` 등록 검증 및 `xfce-polkit` 대체, `neuzot-ui` 기반 **Raycast Liquid Glass Wayland GUI 인증창** 승격 완료, 2026-12-03)
 - [x] `zbus` 기반 `org.freedesktop.Notifications` (`neuzot-notify` 구현 — `rice-shell.sock` Liquid Glass 토스트 연동 + 히스토리/DND, 2026-12-02)
 - [x] `zbus` 기반 `org.kde.StatusNotifierWatcher` (`neuzot-tray` — Big Pickle 워커 + 하네스 루프 1호 산출물, 실앱 자동 등록 검증 완료, 2026-12-02)
 - [x] `ext-idle-notify-v1` + `ext-session-lock-v1` 자체 잠금화면(`neuzot-lock`, 844 KiB, `neuzot-idle.service` 604 KiB) 및 `unix_chkpwd` 인증 완료 (2026-12-02) — **M1 100% 완료!**
 
 ### M2. 공용 UI 코어 추출 (`neuzot-ui`) & Cargo Workspace 통합
 - [x] `neuzot` Cargo Workspace 모노레포 통합 (`crates/(proto, ui, input)` + `apps/(shell, store, portal, polkit, notify, tray, lock)` 10개 크레이트, 0 warning, **107 passed / 0 failed**, Clean-Cut 격리 규약 `ARCHITECTURE.md`, 2026-12-02)
-- [ ] `neuzot-shell` 렌더러(`wgpu`, `liquid_glass.wgsl`, `glyphon`, 모달/팝오버)를 `neuzot-ui`로 추출
+- [x] `neuzot-shell` 렌더러(`wgpu`, `liquid_glass.wgsl`, `glyphon`, `lucide` SVG 에셋/래스터라이저, `TextMeasurer`)를 `crates/neuzot-ui` (`glass-renderer` feature-gated)로 추출 및 `neuzot-shell` 소비 전환 완료 (10개 크레이트 0 warning, 115 passed, 2026-12-03 — **M2 100% 완료!**)
 - [x] `taffy` (CSS Flexbox/Grid 레이아웃 엔진) + Liquid Glass 디자인 토큰 + 렌더 커맨드/히트 테스트 공용 크레이트 **`neuzot-ui`** 구축 (`neuzot/neuzot-ui`, 0 warning, 4/4 테스트 통과, 2026-12-02)
 
 ### M3. No-Filesystem 핵심 (`neuzot-store`) & Mercury UX 구현
 - [x] **`neuzot-store` 프로토타입:** SQLite + FTS5 + N:M Space/Flow Mirroring + `org.neuzot.Store` D-Bus + CLI 구축 및 실데이터 `ingest`/`Search` E2E 통과 (`neuzot/neuzot-store`, 2026-12-02)
-- [x] **`neuzot-portal` ↔ `neuzot-store` 연동:** `OpenFile` 시 기본 **No-FS Object / Space 뷰** (`Left`/`Right` Space 전환, 실시간 FTS5 검색, `Ctrl+F` POSIX 토글) + `SaveFile` 시 자동 객체 등록 완성 (2026-12-02)
-- [ ] **Locus & Flows UI:** `neuzot-shell`에 자연어/명령 기반 **Locus 액션바**와 연속 모듈 워크플로우(**Flows**), 의도별 작업 공간(**Spaces**) 도입
-- [ ] 통합 제어 센터 (PipeWire, 네트워크, 블루투스, 디스플레이, `neuzot-keymap`/QMK)
+- [x] **`neuzot-portal` ↔ `neuzot-store` 연동:** `OpenFile` 시 기본 **No-FS Object / Space 뷰** (`Left`/`Right` Space 전환, 실시간 FTS5 검색, `Ctrl+F` POSIX 토글) + `SaveFile` 시 자동 객체 등록 완성 및 `neuzot-ui` 기반 **Raycast Liquid Glass Wayland GUI 피커**로 승격 (`NEUZOT_PORTAL_UI=tui` 폴백 유지, 2026-12-03)
+- [x] **Locus & Spaces UI:** `neuzot-shell`에 Raycast 스타일 중앙 플로팅 **Omni-Locus · Spaces 팔레트** (`Super+Space`, `org.neuzot.Store` D-Bus 연동, `Ctrl+K` Action Panel, `Ctrl+M` Mirroring, `Ctrl+I` Inspector, `@`/`>`/`#` 접두사 필터) 구축 및 실화면 시각 검증 완료 (2026-12-03)
+- [x] **통합 제어 센터:** `neuzot-shell` 내 Raycast 스타일 **Control Center** (`PipeWire` 오디오 출력/입력·볼륨, `NetworkManager`, `BlueZ`, `wlr-randr` 디스플레이 모드, Locus `>control` 및 `rice-shell ipc control` 연동) 구축 및 실화면 검증 완료 (2026-12-03)
 
 ### M4. OS 레벨 확장 & 배포 패키징 (장기)
 - [ ] Fedora Everything(Minimal) 또는 불변 이미지(OSTree/bootc) 기반 **`Neuzot 0S`** 부트스트랩/이미지 빌드
