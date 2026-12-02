@@ -96,6 +96,14 @@ summary: "KDE Plasma 세션 제거, 시스템 GUI 툴킷 감사, rice-de 마스�
   - `XDG_SESSION_ID` + `org.freedesktop.login1.User.Display` fallback으로 세션 ID 자동 해석.
 - **검증 결과:** `cargo test` 2/2 통과, 0 warning, 2.6 MiB 릴리스 바이너리 (`/home/han/.local/bin/neuzot-polkit`). `neuzot-polkit.service` 기동 시 `polkitd`에 `/org/neuzot/PolkitAgent` 정상 등록(메모리 5.1 MiB, `xfce-polkit` 프로세스 제거).
 
+### 2.9. M1-3: `neuzot-notify` (`org.freedesktop.Notifications`) 구현 및 `rice-shell.sock` 직결
+- **정리:** 기존 `xfce-polkit`, `polkit-kde` 및 `libxfce4ui`/`xfconf` 등 5개 패키지(4 MiB) 제거 완료.
+- **구현 (`~/.local/share/proj/neuzot-notify`, `proj/neuzot-notify`):**
+  - `org.freedesktop.Notifications` (Spec 1.2: `GetCapabilities`, `GetServerInformation`, `Notify`, `CloseNotification`, `NotificationClosed`/`ActionInvoked` 시그널) + `org.neuzot.Notifications` (`ListHistory`, `ClearHistory`, `SetDnd`, `GetDnd`).
+  - `NotificationSink` trait(Strategy 패턴) — 1단계 `RiceShellToastSink`로 `$XDG_RUNTIME_DIR/rice-shell.sock`에 비동기 UnixStream으로 `toast ...` 직접 전송.
+  - `~/.local/state/neuzot/notifications.jsonl` 영구 히스토리 + CLI (`neuzot-notify history|dnd|clear`).
+- **검증 결과:** 0 warning, 단위 테스트 통과, 2.6 MiB 릴리스 바이너리 (`/home/han/.local/bin/neuzot-notify`). `neuzot-notify.service` 기동(메모리 5.3 MiB) 및 `busctl` 실시간 `Notify` → 토스트 발송·히스토리 조회 E2E 통과.
+
 ## 3. 아키텍처 의사결정 (ADR)
 - [[ADR-001-zero-gtk-qt-de-strategy]] — Build(`rice-shell`, `rice-ui`, `zbus` 데몬) / Adopt(`mango`, `greetd`, `yazi`) / Isolate(Flatpak) 경계 확정.
 
