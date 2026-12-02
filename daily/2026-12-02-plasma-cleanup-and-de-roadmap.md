@@ -104,6 +104,15 @@ summary: "KDE Plasma 세션 제거, 시스템 GUI 툴킷 감사, rice-de 마스�
   - `~/.local/state/neuzot/notifications.jsonl` 영구 히스토리 + CLI (`neuzot-notify history|dnd|clear`).
 - **검증 결과:** 0 warning, 단위 테스트 통과, 2.6 MiB 릴리스 바이너리 (`/home/han/.local/bin/neuzot-notify`). `neuzot-notify.service` 기동(메모리 5.3 MiB) 및 `busctl` 실시간 `Notify` → 토스트 발송·히스토리 조회 E2E 통과.
 
+### 2.10. Big Pickle 워커 하네스 구축 및 M1-4 `neuzot-tray` 실전 완성
+- **워커 파이프라인:** OpenCode Flatpak 내부 `/app/main/resources/opencode-cli` (`opencode/big-pickle`)를 `~/.local/bin/big-pickle` (`--archived --auto --cwd="$PWD"`)로 래핑하고 `big-pickle-worker` 스킬 구축.
+- **루프·하네스 엔지니어링 트러블슈팅:**
+  - 1회차 실행에서 Flatpak 샌드박스 안의 `big-pickle`이 호스트 `cargo`를 찾으려다 지연됨 → 워커는 순수 파일 작성만 수행하고, 컴파일·테스트는 호스트 하네스 전담으로 역할 분리(`SKILL.md` 반영).
+  - 호스트 `cargo test` 하네스가 2건의 컴파일 에러(`TrayControlProxyProxy` 중복명, `zbus` v5 `request_name()` 반환 타입 `()`) 포착 → 루프 2회차에서 1.03초 만에 0 warning, 3/3 테스트 통과.
+  - 오케스트레이터 코드 리뷰로 `org.neuzot.Tray` 버스 이름 등록 누락 1줄 보완.
+- **검증 결과:** 2.5 MiB 바이너리(`/home/han/.local/bin/neuzot-tray`), `neuzot-tray.service` 기동(메모리 5.5 MiB) 즉시 실행 중 앱(`:1.329/StatusNotifierItem`) 자동 등록 및 `neuzot-tray list/count` E2E 통과.
+- **GitHub 조직 정비:** `https://github.com/neuzot` 아래 `neuzot-portal`, `neuzot-polkit`, `neuzot-notify`, `neuzot-tray`, `devlog` 원격 연동 및 푸시 완료. 스코프는 **Minimal Linux 위 Mercury OS 철학 기반 DE 완성**에 집중하기로 확정.
+
 ## 3. 아키텍처 의사결정 (ADR)
 - [[ADR-001-zero-gtk-qt-de-strategy]] — Build(`rice-shell`, `rice-ui`, `zbus` 데몬) / Adopt(`mango`, `greetd`, `yazi`) / Isolate(Flatpak) 경계 확정.
 
