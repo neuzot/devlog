@@ -63,7 +63,7 @@ summary: "Neuzot 0S 마스터 로드맵 — Mercury OS 철학 기반 Zero GTK/Qt
 - [x] `ext-idle-notify-v1` + `ext-session-lock-v1` 자체 잠금화면(`neuzot-lock`, 844 KiB, `neuzot-idle.service` 604 KiB) 및 `unix_chkpwd` 인증 완료 (2026-12-02) — **M1 100% 완료!**
 
 ### M2. 공용 UI 코어 추출 (`neuzot-ui`) & Cargo Workspace 통합
-- [x] `neuzot` Cargo Workspace 모노레포 통합 (`crates/(proto, ui, input)` + `apps/(store, portal, polkit, notify, tray, lock)` 9개 크레이트, 0 warning, 26/26 테스트 통과, Clean-Cut 격리 규약 `ARCHITECTURE.md`, 2026-12-02) *(`rice-shell` → `apps/neuzot-shell` 합류 예정)*
+- [x] `neuzot` Cargo Workspace 모노레포 통합 (`crates/(proto, ui, input)` + `apps/(shell, store, portal, polkit, notify, tray, lock)` 10개 크레이트, 0 warning, **107 passed / 0 failed**, Clean-Cut 격리 규약 `ARCHITECTURE.md`, 2026-12-02)
 - [ ] `neuzot-shell` 렌더러(`wgpu`, `liquid_glass.wgsl`, `glyphon`, 모달/팝오버)를 `neuzot-ui`로 추출
 - [x] `taffy` (CSS Flexbox/Grid 레이아웃 엔진) + Liquid Glass 디자인 토큰 + 렌더 커맨드/히트 테스트 공용 크레이트 **`neuzot-ui`** 구축 (`neuzot/neuzot-ui`, 0 warning, 4/4 테스트 통과, 2026-12-02)
 
