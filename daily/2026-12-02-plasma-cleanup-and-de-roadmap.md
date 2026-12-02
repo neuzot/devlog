@@ -142,6 +142,7 @@ summary: "KDE Plasma 세션 제거, 시스템 GUI 툴킷 감사, rice-de 마스�
   - `file_chooser.rs`: `SaveFile` 완료 시 저장 경로를 자동으로 `neuzot-store` `Inbox`에 등록.
 - **검증:** 0 warning, 5/5 테스트 통과, 릴리스 재설치 후 `neuzot-portal.service` + `neuzot-store.service` 동시 `active` 확인.
 - **실전 트러블슈팅 (`b415b94`):** 브라우저 `Ctrl+O` 시 창이 깜빡이고 즉시 꺼짐 → 직접 재현 결과 `#[tokio::main]` 안에서 `zbus::blocking::Connection` 호출로 `Cannot start a runtime from within a runtime` 패닉 발생. `main()`을 동기 진입점으로 분리(데몬 모드에서만 `Runtime::new()`) 후 PTY 스모크 테스트(`HAS_NOFS_HEADER: True`, `HAS_ROADMAP: True`, `HAS_PANIC: False`) 통과.
+- **M3-3 신뢰성 & Zero-Friction 고도화:** ADR-003 대응으로 `neuzot-store`에 SQLite WAL, `active_space` 영속화(`space use`, `GetActiveSpace`/`SetActiveSpace`), 유령 객체 `gc`, JSON 스냅샷 `backup` 탑재(6/6 테스트 통과). `neuzot-portal` `SaveFile` 자동 등록을 `active_space`로 직결.
 
 ## 3. 아키텍처 의사결정 (ADR)
 - [[ADR-001-zero-gtk-qt-de-strategy]] — Build(`rice-shell`, `rice-ui`, `zbus` 데몬) / Adopt(`mango`, `greetd`, `yazi`) / Isolate(Flatpak) 경계 확정.
