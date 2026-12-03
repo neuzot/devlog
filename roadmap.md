@@ -75,5 +75,5 @@ summary: "Neuzot 0S 마스터 로드맵 — Mercury OS 철학 기반 Zero GTK/Qt
 
 ### M4. OS 레벨 확장 & 배포 패키징 (장기)
 - [x] Fedora Everything(Minimal) 또는 불변 이미지(OSTree/bootc) 기반 **`Neuzot 0S`** 부트스트랩/이미지 빌드 파이프라인 구축 (`os/Containerfile`, `os/rootfs/` 12개 시스템 유닛/세션 파일, `os/scripts/{build-image,build-disk,run-vm,verify-os}.sh`, 오프라인 하네스 20/20 통과, 2026-12-03)
-- [ ] *(선택)* FUSE 가상 뷰 또는 전용 스토리지 레이어로 OS 전역 No-Filesystem 추상화 심화
+- [x] *(선택)* FUSE 가상 뷰 또는 전용 스토리지 레이어로 OS 전역 No-Filesystem 추상화 심화 (`neuzot-store mount` — 순수 Rust `fuser` 기반 `fuse.neuzotfs` 읽기 전용 가상 Space 뷰, 심볼릭링크 0개, 실 마운트/파일 읽기 E2E 검증 완료, 2026-12-03)
 - [ ] *(선택)* `smithay` 기반 자체 Wayland 컴포지터(`neuzot-comp`) 검토
