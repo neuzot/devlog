@@ -10,7 +10,7 @@ tags:
   - wayland
   - gtk
   - qt
-  - rice-de
+  - neuzot-de
 blog_ready: draft
 summary: "호스트·세션 런타임에서 GTK/Qt를 배제하고, 무거운 앱은 Flatpak으로 격리하며, 컴포지터는 MangoWC를 유지하는 DE 전략"
 ---
