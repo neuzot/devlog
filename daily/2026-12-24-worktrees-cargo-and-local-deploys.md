@@ -6,8 +6,8 @@ blog_ready: draft
 summary: "전체 업데이트 뒤 설치 파일 52개가 모두 일치했지만 작업 폴더에는 main 이력에서 같은 내용을 찾지 못한 파일 23개가 남았다. 워크트리 16개와 Cargo 출력 경로를 따로 조사해 정리할 때 놓치기 쉬운 경우를 찾았다."
 topic: worktrees-cargo-and-local-deploys
 status: in-progress
-branches: ["proj/neuzot"]
-commits: ["247fe7e1fa855ae91dad6d662c6bdec53ca7285b", "9a30556a6738896aab9dcd4fb8e3d9a91c6b6720", "6a9ae63b56871ed214e2d40c0c5fd7484486c48c"]
+branches: ["proj/neuzot", "feat/neuzot/wallpaper-gif"]
+commits: ["247fe7e1fa855ae91dad6d662c6bdec53ca7285b", "9a30556a6738896aab9dcd4fb8e3d9a91c6b6720", "6a9ae63b56871ed214e2d40c0c5fd7484486c48c", "b441da46c3a149dbdb26df6b0c39652589eb7d17", "d65a84fa4d825d3174f1d7964ac4d5a7d524d235"]
 ---
 
 # 전체 업데이트가 끝났다. 남은 파일 23개는 지워도 될까?
@@ -79,3 +79,31 @@ Tumiati의 환경에서는 공용 출력 경로의 잠금 때문에 여러 빌�
 다음 실험은 작게 시작한다. 같은 커밋에서 워크트리 두 개를 만들고 한쪽에만 미추적 파일을 하나 남긴다. 둘 다 병합된 것으로 보일 때 정리 미리보기가 그 한 파일 때문에 한쪽을 보류하는지 확인한다. 두 곳이 함께 쓰는 캐시도 어느 한쪽을 정리하면 돌려받을 공간으로 잡혀서는 안 된다. [Neuzot 이슈 #15](https://github.com/neuzot/neuzot/issues/15)에 이 조건과 설치본의 출처를 확인하는 작업을 적어 뒀다.
 
 <!-- nz-devlog-input: bc1f4fa04620fc01a8e6750cc14c2f588dc1e2c41f3cea7f6e08fcb9f1b975a3 -->
+
+## 23개 중 19개를 올리고 4개는 로컬에 남겼다
+
+드로어 목록 맨 위에 있던 Cargo.lock의 로컬 변경을 열어 봤다. 같은 gif 라이브러리가 0.13.3과 0.14.2 두 버전으로 적혀 있었다. 배경화면 파일을 고르는 스크립트와 컴포지터가 GIF를 읽는 코드까지 따라가니 네 파일이 한 작업이었다.
+
+이 네 파일은 로컬 브랜치 `feat/neuzot/wallpaper-gif`에 커밋했다. 원래 작업 폴더에 있던 파일과 커밋에 담긴 내용을 하나씩 대조하고 임시 워크트리를 지웠다. 컴포지터 테스트 100개가 통과했어도 긴 GIF를 틀었을 때 메모리가 얼마나 늘어나는지는 아직 모른다. 모든 프레임을 디코딩해 들고 있는 구현이라 이 부분을 먼저 재보기로 했다. GitHub에는 올리지 않았고, 사용 중인 데스크톱에도 설치하지 않았다.
+
+### 아무것도 선택하지 않고 번역을 요청하면?
+
+나머지 19개 중 16개는 텍스트 추출기의 문서와 테스트, 검증 도구였다. 추출기는 이미 쓰고 있었다. 테스트를 남길 이유는 [번역 팝업 시나리오](https://github.com/neuzot/neuzot/blob/b441da46c3a149dbdb26df6b0c39652589eb7d17/tools/neuzot-lab/src/quick/extractor.rs)를 읽으니 분명해졌다.
+
+시험 창에는 `alpha bravo`라고 적혀 있다. 포인터를 두 번째 단어 위에 놓고 시험용 단축키 `Ctrl+Shift+Space`를 누르면 번역기로 `bravo`가 한 번 전달된다. 포인터를 그대로 두고 아무 글자도 선택하지 않은 채 `Ctrl+Space`로 선택 영역 번역을 요청한다. **이번에는 아무 일도 일어나지 않아야 한다.** 열린 팝업의 화면이 직전과 같은지, 번역 요청이 더 들어오지 않았는지 확인한다. 팝업을 닫고 두 단어를 모두 선택해 `Ctrl+Space`를 다시 누르면 `alpha bravo`가 한 번 전달돼야 한다. 번역기 대신 입력을 기록하는 로컬 프로그램을 써서 요청 횟수까지 셀 수 있었다.
+
+이렇게 여러 프로그램을 함께 움직이는 시나리오는 Neuzot Lab에, [추출기 통신 시험](https://github.com/neuzot/neuzot/blob/b441da46c3a149dbdb26df6b0c39652589eb7d17/apps/neuzot-text-extractor/tests/ipc.rs)처럼 한 앱의 동작을 확인하는 코드는 해당 앱에 뒀다. [검증 안내서](https://github.com/neuzot/neuzot/blob/b441da46c3a149dbdb26df6b0c39652589eb7d17/LAB.md#L7-L11)에 두 위치를 적었다. 로그와 스크린샷은 로컬에 남기고, 어떤 동작을 기대했고 실제로 무엇을 확인했는지는 이 일지에 남긴다.
+
+격리 환경에서 `neuzot-scm verify neuzot-lab neuzot-text-extractor extractor-gui`를 실행했다. Lab 테스트 14개와 추출기 테스트 10개, 위 팝업 시나리오가 통과했다. Firefox와 Chromium에서는 페이지의 글자를 읽고 확장이 추출기와 통신하는 것까지 확인했다. 기본 검사에서 건너뛴 OCR 시험은 로컬 모델과 합성 이미지로 따로 실행했다. 단어 한가운데를 찍으면 `amazing`을 읽었고, 빈 곳을 찍으면 가까운 글자를 가져오지 않았다.
+
+이렇게 검증한 16개 파일에 용어집, 대시보드 사용법, 시스템 구성 문서 세 개를 더해 [19개 파일을 main에 올렸다](https://github.com/neuzot/neuzot/commit/b441da46c3a149dbdb26df6b0c39652589eb7d17).
+
+### 같은 커밋을 가리키던 폴더 세 개
+
+앞에서 생각한 실험과 비슷한 사례가 이미 있었다. `display-control`, `quota-calendar`, `display-mode-ipc`의 HEAD는 모두 `271f62d`였다. 앞의 두 곳은 깨끗했다. 세 번째 폴더에만 **변경 경로가 31개** 남아 있었다. 커밋 번호만 봤다면 이 차이를 놓쳤을 것이다.
+
+처음 조사한 워크트리 16개 중 커밋이 GitHub `main`에 포함되고 로컬 변경이 없는 10개를 골랐다. Git이 무시하는 파일과 잠금, 확인 가능한 프로세스의 사용 여부까지 살핀 뒤 워크트리 10개와 로컬 브랜치 10개를 정리했다. GitHub에도 이름이 남아 있던 브랜치 하나는 열린 PR에서 쓰이지 않는 걸 확인하고 지웠다. 폴더 사용량은 165 MiB에서 70 MiB로 줄었다. 이번 검증용 임시 캐시 약 5.3 GiB도 검사가 끝나고 잠금이 풀린 뒤 따로 비웠다.
+
+마지막으로 [드로어가 조회하는 저장소](https://github.com/neuzot/neuzot/blob/b441da46c3a149dbdb26df6b0c39652589eb7d17/apps/neuzot-drawer/src/services/sidebar_status.rs#L67-L82)에 같은 조건으로 Git 상태를 다시 물었다. 미커밋, 푸시 대기, 미수신이 모두 0이었다. 그래도 별도 워크트리 여섯 곳과 로컬에만 있는 GIF 커밋은 남아 있다. 이번에 확인한 0은 **드로어가 조회한 작업 폴더의 변경 건수**다. 다음 실험에서는 정리 미리보기가 이 여섯 곳을 보류한 이유와 로컬에만 남은 커밋을 구분해 보여 주는지 확인하려 한다.
+
+<!-- nz-devlog-input: a9c84edd0d8bef2d89bf582d5f3d890ba52bd903458b0d320622b3e0e4d38051 -->
